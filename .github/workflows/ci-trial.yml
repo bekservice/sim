@@ -1,0 +1,19 @@
+name: ci-trial
+on: { push: { branches: ['ci-trial/**'] } }
+permissions: { contents: read }
+jobs:
+  lock:
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with: { bun-version: 1.4.4 }
+      - run: |
+          bun install --ignore-scripts 2>&1 | tail -6
+          node -p "require('next/package.json').version + ' ' + require('@next/env/package.json').version"
+          grep -c validateHeaderValue node_modules/next/dist/server/lib/patch-set-header.js
+          git diff --stat -- bun.lock
+          bun install --frozen-lockfile --ignore-scripts 2>&1 | tail -2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: bun-lock, path: bun.lock, retention-days: 2 }
