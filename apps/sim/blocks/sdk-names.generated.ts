@@ -142,6 +142,7 @@ const BLOCKS: Record<string, string> = {
   extend: '{"namespace":"legacy.extend"}',
   extend_v2: '{"namespace":"legacy.extendV2"}',
   extend_v3: '{"namespace":"extend","paramAliases":{"action":{"oauthCredential":"credential"}}}',
+  famulor: '{"namespace":"famulor","methods":{"famulor_get_assistant":"getAssistant","famulor_get_call":"getCall","famulor_list_assistants":"listAssistants","famulor_list_calls":"listCalls","famulor_list_campaigns":"listCampaigns","famulor_list_phone_numbers":"listPhoneNumbers","famulor_make_call":"makeCall"},"paramAliases":{"action":{"oauthCredential":"credential"}}}',
   fathom: '{"namespace":"legacy.fathom","methods":{"fathom_get_summary":"getSummary","fathom_get_transcript":"getTranscript","fathom_list_meeting_types":"listMeetingTypes","fathom_list_meetings":"listMeetings","fathom_list_team_members":"listTeamMembers","fathom_list_teams":"listTeams"},"triggers":{"fathom_new_meeting":"newMeeting","fathom_webhook":"webhook"}}',
   fathom_v2: '{"namespace":"fathom","methods":{"fathom_get_summary":"getSummary","fathom_get_transcript":"getTranscript","fathom_list_meeting_types":"listMeetingTypes","fathom_list_meetings":"listMeetings","fathom_list_team_members":"listTeamMembers","fathom_list_teams":"listTeams"},"triggers":{"fathom_new_meeting":"newMeeting","fathom_webhook":"webhook"},"paramAliases":{"action":{"oauthCredential":"credential"}}}',
   file: '{"namespace":"legacy.file"}',

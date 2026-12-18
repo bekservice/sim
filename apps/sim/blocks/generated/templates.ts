@@ -100,6 +100,7 @@ import {
   EnrichSoIcon,
   ExaAIIcon,
   ExtendIcon,
+  FamulorIcon,
   FathomIcon,
   FindymailIcon,
   FirecrawlIcon,
@@ -5563,6 +5564,74 @@ export const BLOCK_TEMPLATES: Readonly<Record<string, readonly BlockTemplate[]>>
       modules: ['files', 'tables', 'agent', 'workflows'],
       category: 'operations',
       tags: ['legal', 'document-processing', 'automation'],
+    },
+  ],
+  famulor: [
+    {
+      icon: FamulorIcon,
+      title: 'Famulor outbound lead calls',
+      prompt:
+        'Build a workflow that reads new leads from a Sim table, places an outbound call to each lead with a Famulor assistant using the lead name as call context, stores the returned call ID, and later reads each call to save its summary and transcript back to the row.',
+      modules: ['tables', 'workflows'],
+      category: 'sales',
+      tags: ['voice', 'outreach'],
+      featured: true,
+    },
+    {
+      icon: FamulorIcon,
+      title: 'Famulor call follow-up email',
+      prompt:
+        'Create a workflow that takes a Famulor call ID, gets the call details, and if the call completed, writes a follow-up email from the AI summary and transcript with an agent and sends it to the contact.',
+      modules: ['agent', 'workflows'],
+      category: 'sales',
+      tags: ['follow-up', 'email'],
+    },
+    {
+      icon: FamulorIcon,
+      title: 'Famulor daily call report',
+      prompt:
+        'Build a scheduled workflow that lists Famulor calls created yesterday, groups them by status and sentiment, and posts a daily summary with completed, failed, and missed calls to Slack.',
+      modules: ['scheduled', 'workflows'],
+      category: 'operations',
+      tags: ['reporting'],
+      alsoIntegrations: ['slack'],
+    },
+    {
+      icon: FamulorIcon,
+      title: 'Famulor negative call alerts',
+      prompt:
+        'Create a scheduled workflow that lists recent completed Famulor calls with negative sentiment, gets each call transcript, and sends the summary and recording link to the support team for review.',
+      modules: ['scheduled', 'workflows'],
+      category: 'support',
+      tags: ['monitoring', 'quality'],
+    },
+    {
+      icon: FamulorIcon,
+      title: 'Famulor appointment reminder calls',
+      prompt:
+        "Build a scheduled workflow that reads tomorrow's appointments from Google Calendar, places a Famulor reminder call to each attendee with the appointment time passed as a call variable, and records each call ID.",
+      modules: ['scheduled', 'workflows'],
+      category: 'operations',
+      tags: ['reminders', 'voice'],
+      alsoIntegrations: ['google_calendar'],
+    },
+    {
+      icon: FamulorIcon,
+      title: 'Famulor campaign progress check',
+      prompt:
+        'Create a workflow that lists running Famulor campaigns, lists the calls of each campaign, and writes the number of completed, failed, and unanswered calls per campaign to a Sim table.',
+      modules: ['tables', 'workflows'],
+      category: 'marketing',
+      tags: ['campaigns', 'reporting'],
+    },
+    {
+      icon: FamulorIcon,
+      title: 'Famulor recording archive',
+      prompt:
+        'Build a scheduled workflow that lists completed Famulor calls, gets each call to obtain its signed recording URL, downloads the recording into workspace files, and stores the file link with the call summary.',
+      modules: ['scheduled', 'files', 'workflows'],
+      category: 'operations',
+      tags: ['storage'],
     },
   ],
   fathom: [

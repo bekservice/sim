@@ -1,0 +1,383 @@
+---
+title: Famulor
+description: Place and review AI voice calls with Famulor
+integration:
+  type: "famulor"
+  color: "#1FD5FA"
+---
+
+import { ReferenceDetails } from "@/components/ui/reference-details"
+
+
+{/* MANUAL-CONTENT-START:intro */}
+[Famulor](https://famulor.io) is an AI voice agent platform for building, deploying, and operating phone assistants that answer and place calls.
+
+With the Famulor block, you can:
+
+- **Place outbound calls**: Start a call with a Famulor assistant to a phone number in E.164 format, passing contact context and per-call variables.
+- **Review calls**: Read a call's status, transcript, AI summary, and signed recording URL, or list calls filtered by assistant, campaign, status, direction, date range, sentiment, or transcript search.
+- **Browse workspace resources**: List assistants, outbound campaigns, and phone numbers in your Famulor workspace.
+
+Create an API key in Famulor under Settings → API Keys, then add it as a Famulor credential in Sim. Leave the API host empty to use `app.famulor.io`, or enter your white-label Famulor domain.
+
+Make Call returns the queued call right away. Use Get Call afterwards to read the final status, summary, and transcript.
+
+In Sim, the Famulor block lets your agents call leads, send appointment reminders, and turn call summaries and transcripts into follow-ups and reports.
+{/* MANUAL-CONTENT-END */}
+
+## Use the block [#usage-instructions]
+
+Place outbound calls with Famulor AI voice assistants, read call status, transcripts, summaries, and recordings, and list assistants, campaigns, and phone numbers through the Famulor Platform API v1.
+
+## Actions
+
+### Famulor Make Call
+
+Place an outbound phone call with a Famulor voice assistant. Returns the queued call immediately; use Get Call to read its result.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `assistantId` | string | Yes | ID of the active assistant that runs the call |
+| `toNumber` | string | Yes | Destination phone number in E.164 format, for example +4915123456789 |
+| `phoneNumberId` | string | No | Optional caller ID: the ID of one of your phone numbers. Defaults to the number assigned to the assistant. |
+| `lead` | json | No | Optional contact context as a JSON object, for example \{"name": "Jane Doe"\} |
+| `variables` | json | No | Optional per-call variables as a JSON object with lowercase snake_case keys and string, number, or boolean values |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `call` | object | The call |
+|   ↳ `id` | string | Call ID |
+|   ↳ `assistantId` | string | Assistant that handled the call |
+|   ↳ `phoneNumberId` | string | Phone number used for the call |
+|   ↳ `direction` | string | inbound, outbound, or web |
+|   ↳ `fromNumber` | string | Caller number |
+|   ↳ `toNumber` | string | Called number |
+|   ↳ `status` | string | queued, ringing, in_progress, completed, failed, no_answer, or busy |
+|   ↳ `startedAt` | string | When the call started |
+|   ↳ `answeredAt` | string | When the call was answered |
+|   ↳ `endedAt` | string | When the call ended |
+|   ↳ `durationSec` | number | Call duration in seconds |
+|   ↳ `summary` | string | AI-generated post-call summary |
+|   ↳ `sentiment` | string | Post-call sentiment |
+|   ↳ `success` | boolean | Post-call success verdict |
+|   ↳ `amdResult` | string | Answering-machine detection result |
+|   ↳ `leadId` | string | Linked contact ID |
+|   ↳ `failure` | json | Provider-neutral failure guidance for failed calls, or null |
+|     ↳ `domain` | string | Failure domain |
+|     ↳ `code` | string | Stable failure code |
+|     ↳ `message` | string | Failure message |
+|     ↳ `retryable` | boolean | Whether retrying may succeed |
+|     ↳ `action` | string | Suggested action |
+|   ↳ `transcript` | array | Transcript entries: messages and assistant tool calls |
+|     ↳ `type` | string | message, function_call, or function_call_output |
+|     ↳ `role` | string | assistant or user for messages |
+|     ↳ `text` | string | Spoken text, tool arguments, or tool output |
+|     ↳ `name` | string | Tool name for tool calls |
+|     ↳ `isError` | boolean | Whether a tool call failed |
+|   ↳ `metadata` | json | Call metadata |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+
+</ReferenceDetails>
+
+### Famulor Get Call
+
+Get one Famulor call with its status, transcript, AI summary, signed recording URL, and event log.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `callId` | string | Yes | Call ID, as returned by Make Call or List Calls |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `call` | object | The call with transcript, summary, recording, and events |
+|   ↳ `id` | string | Call ID |
+|   ↳ `assistantId` | string | Assistant that handled the call |
+|   ↳ `phoneNumberId` | string | Phone number used for the call |
+|   ↳ `direction` | string | inbound, outbound, or web |
+|   ↳ `fromNumber` | string | Caller number |
+|   ↳ `toNumber` | string | Called number |
+|   ↳ `status` | string | queued, ringing, in_progress, completed, failed, no_answer, or busy |
+|   ↳ `startedAt` | string | When the call started |
+|   ↳ `answeredAt` | string | When the call was answered |
+|   ↳ `endedAt` | string | When the call ended |
+|   ↳ `durationSec` | number | Call duration in seconds |
+|   ↳ `summary` | string | AI-generated post-call summary |
+|   ↳ `sentiment` | string | Post-call sentiment |
+|   ↳ `success` | boolean | Post-call success verdict |
+|   ↳ `amdResult` | string | Answering-machine detection result |
+|   ↳ `leadId` | string | Linked contact ID |
+|   ↳ `failure` | json | Provider-neutral failure guidance for failed calls, or null |
+|     ↳ `domain` | string | Failure domain |
+|     ↳ `code` | string | Stable failure code |
+|     ↳ `message` | string | Failure message |
+|     ↳ `retryable` | boolean | Whether retrying may succeed |
+|     ↳ `action` | string | Suggested action |
+|   ↳ `transcript` | array | Transcript entries: messages and assistant tool calls |
+|     ↳ `type` | string | message, function_call, or function_call_output |
+|     ↳ `role` | string | assistant or user for messages |
+|     ↳ `text` | string | Spoken text, tool arguments, or tool output |
+|     ↳ `name` | string | Tool name for tool calls |
+|     ↳ `isError` | boolean | Whether a tool call failed |
+|   ↳ `metadata` | json | Call metadata |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+|   ↳ `structuredTranscript` | string | Plain-text transcript with ai:/human: lines |
+|   ↳ `recordingUrl` | string | Signed recording URL, valid for 1 hour |
+|   ↳ `evaluation` | json | AI post-call evaluation, or null |
+|   ↳ `analysis` | json | Post-call analysis result, or null |
+|   ↳ `contact` | json | Linked contact, or null |
+|   ↳ `events` | array | Chronological call event log |
+|     ↳ `id` | string | Event ID |
+|     ↳ `type` | string | Event type |
+|     ↳ `payload` | json | Event payload |
+|     ↳ `createdAt` | string | Event time |
+
+</ReferenceDetails>
+
+### Famulor List Calls
+
+List calls in the Famulor workspace with optional assistant, campaign, status, direction, date, sentiment, and transcript filters.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `assistantId` | string | No | Filter by assistant ID |
+| `campaignId` | string | No | Filter by campaign ID \(dialer calls\) |
+| `status` | string | No | Filter by status: queued, ringing, in_progress, completed, failed, no_answer, or busy |
+| `direction` | string | No | Filter by direction: inbound, outbound, or web |
+| `sort` | string | No | Sort newest first by created_at \(default\) or updated_at. Use updated_at when polling completed calls. |
+| `from` | string | No | Only calls created at or after this ISO 8601 date or datetime |
+| `to` | string | No | Only calls created at or before this ISO 8601 date or datetime |
+| `sentiment` | string | No | Filter by post-call sentiment: positive, neutral, or negative |
+| `success` | boolean | No | Filter by post-call success verdict |
+| `q` | string | No | Case-insensitive search across call transcripts and summaries |
+| `limit` | number | No | Page size, 1 to 200 \(default 50\) |
+| `offset` | number | No | Number of items to skip \(default 0\) |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `calls` | array | Calls on this page |
+|   ↳ `id` | string | Call ID |
+|   ↳ `assistantId` | string | Assistant that handled the call |
+|   ↳ `phoneNumberId` | string | Phone number used for the call |
+|   ↳ `direction` | string | inbound, outbound, or web |
+|   ↳ `fromNumber` | string | Caller number |
+|   ↳ `toNumber` | string | Called number |
+|   ↳ `status` | string | queued, ringing, in_progress, completed, failed, no_answer, or busy |
+|   ↳ `startedAt` | string | When the call started |
+|   ↳ `answeredAt` | string | When the call was answered |
+|   ↳ `endedAt` | string | When the call ended |
+|   ↳ `durationSec` | number | Call duration in seconds |
+|   ↳ `summary` | string | AI-generated post-call summary |
+|   ↳ `sentiment` | string | Post-call sentiment |
+|   ↳ `success` | boolean | Post-call success verdict |
+|   ↳ `amdResult` | string | Answering-machine detection result |
+|   ↳ `leadId` | string | Linked contact ID |
+|   ↳ `failure` | json | Provider-neutral failure guidance for failed calls, or null |
+|     ↳ `domain` | string | Failure domain |
+|     ↳ `code` | string | Stable failure code |
+|     ↳ `message` | string | Failure message |
+|     ↳ `retryable` | boolean | Whether retrying may succeed |
+|     ↳ `action` | string | Suggested action |
+|   ↳ `transcript` | array | Transcript entries: messages and assistant tool calls |
+|     ↳ `type` | string | message, function_call, or function_call_output |
+|     ↳ `role` | string | assistant or user for messages |
+|     ↳ `text` | string | Spoken text, tool arguments, or tool output |
+|     ↳ `name` | string | Tool name for tool calls |
+|     ↳ `isError` | boolean | Whether a tool call failed |
+|   ↳ `metadata` | json | Call metadata |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+| `pagination` | object | Page information: limit, offset, and total number of matches |
+|   ↳ `limit` | number | Page size used |
+|   ↳ `offset` | number | Number of items skipped |
+|   ↳ `total` | number | Total number of matches |
+
+</ReferenceDetails>
+
+### Famulor List Assistants
+
+List the voice assistants in the Famulor workspace, newest first.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `limit` | number | No | Page size, 1 to 200 \(default 50\) |
+| `offset` | number | No | Number of items to skip \(default 0\) |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `assistants` | array | Assistants on this page |
+|   ↳ `id` | string | Assistant ID |
+|   ↳ `name` | string | Assistant name |
+|   ↳ `isActive` | boolean | Whether the assistant is active |
+|   ↳ `mode` | string | Engine mode, such as pipeline or realtime |
+|   ↳ `primaryLanguage` | string | Primary language code |
+|   ↳ `firstMessage` | string | Greeting spoken at the start of a call |
+|   ↳ `systemPrompt` | string | Assistant system prompt |
+|   ↳ `llmProvider` | string | LLM provider |
+|   ↳ `llmModel` | string | LLM model |
+|   ↳ `ttsProvider` | string | Text-to-speech provider |
+|   ↳ `ttsVoice` | string | Text-to-speech voice |
+|   ↳ `outboundPhoneNumberId` | string | Phone number used for outbound calls |
+|   ↳ `knowledgebaseId` | string | Attached knowledge base ID |
+|   ↳ `webhookUrl` | string | Assistant webhook URL |
+|   ↳ `recordingEnabled` | boolean | Whether calls are recorded |
+|   ↳ `maxCallDurationSec` | number | Maximum call duration in seconds |
+|   ↳ `tags` | array | Assistant tags |
+|   ↳ `variables` | array | Assistant variable definitions |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+| `pagination` | object | Page information: limit, offset, and total number of matches |
+|   ↳ `limit` | number | Page size used |
+|   ↳ `offset` | number | Number of items skipped |
+|   ↳ `total` | number | Total number of matches |
+
+</ReferenceDetails>
+
+### Famulor Get Assistant
+
+Get the configuration of one Famulor voice assistant.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `assistantId` | string | Yes | Assistant ID, as returned by List Assistants |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `assistant` | object | The assistant |
+|   ↳ `id` | string | Assistant ID |
+|   ↳ `name` | string | Assistant name |
+|   ↳ `isActive` | boolean | Whether the assistant is active |
+|   ↳ `mode` | string | Engine mode, such as pipeline or realtime |
+|   ↳ `primaryLanguage` | string | Primary language code |
+|   ↳ `firstMessage` | string | Greeting spoken at the start of a call |
+|   ↳ `systemPrompt` | string | Assistant system prompt |
+|   ↳ `llmProvider` | string | LLM provider |
+|   ↳ `llmModel` | string | LLM model |
+|   ↳ `ttsProvider` | string | Text-to-speech provider |
+|   ↳ `ttsVoice` | string | Text-to-speech voice |
+|   ↳ `outboundPhoneNumberId` | string | Phone number used for outbound calls |
+|   ↳ `knowledgebaseId` | string | Attached knowledge base ID |
+|   ↳ `webhookUrl` | string | Assistant webhook URL |
+|   ↳ `recordingEnabled` | boolean | Whether calls are recorded |
+|   ↳ `maxCallDurationSec` | number | Maximum call duration in seconds |
+|   ↳ `tags` | array | Assistant tags |
+|   ↳ `variables` | array | Assistant variable definitions |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+
+</ReferenceDetails>
+
+### Famulor List Campaigns
+
+List outbound calling campaigns in the Famulor workspace, optionally filtered by status.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `status` | string | No | Filter by status: draft, running, paused, completed, or archived |
+| `limit` | number | No | Page size, 1 to 200 \(default 50\) |
+| `offset` | number | No | Number of items to skip \(default 0\) |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `campaigns` | array | Campaigns on this page |
+|   ↳ `id` | string | Campaign ID |
+|   ↳ `name` | string | Campaign name |
+|   ↳ `status` | string | draft, running, paused, completed, or archived |
+|   ↳ `channel` | string | Campaign channel, such as phone_call |
+|   ↳ `assistantId` | string | Assistant that runs the campaign calls |
+|   ↳ `concurrency` | number | Maximum parallel calls |
+|   ↳ `retryMax` | number | Maximum retry attempts per lead |
+|   ↳ `retryDelayMinutes` | number | Minutes between retries |
+|   ↳ `timezone` | string | IANA timezone of the calling windows |
+|   ↳ `callingWindows` | json | Calling windows per weekday |
+|   ↳ `scheduledStartAt` | string | Scheduled start time |
+|   ↳ `startedAt` | string | When the campaign started |
+|   ↳ `completedAt` | string | When the campaign completed |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+| `pagination` | object | Page information: limit, offset, and total number of matches |
+|   ↳ `limit` | number | Page size used |
+|   ↳ `offset` | number | Number of items skipped |
+|   ↳ `total` | number | Total number of matches |
+
+</ReferenceDetails>
+
+### Famulor List Phone Numbers
+
+List the phone numbers in the Famulor workspace, newest first, with optional assistant, status, and country filters.
+
+<ReferenceDetails>
+
+#### Input
+
+| Parameter | Type | Required | Description |
+| --------- | ---- | -------- | ----------- |
+| `assistantId` | string | No | Filter by assigned assistant ID |
+| `status` | string | No | Filter by status: active, pending, released, or suspended |
+| `country` | string | No | Filter by ISO-2 country code, for example DE |
+| `limit` | number | No | Page size, 1 to 200 \(default 50\) |
+| `offset` | number | No | Number of items to skip \(default 0\) |
+
+#### Output
+
+| Parameter | Type | Description |
+| --------- | ---- | ----------- |
+| `phoneNumbers` | array | Phone numbers on this page |
+|   ↳ `id` | string | Phone number ID |
+|   ↳ `number` | string | Phone number in E.164 format |
+|   ↳ `label` | string | Display label |
+|   ↳ `assistantId` | string | Assistant that answers inbound calls |
+|   ↳ `directionInbound` | boolean | Whether inbound calls are enabled |
+|   ↳ `directionOutbound` | boolean | Whether outbound calls are enabled |
+|   ↳ `source` | string | platform or byo |
+|   ↳ `countryIso` | string | ISO-2 country code |
+|   ↳ `numberType` | string | Number type, such as local |
+|   ↳ `status` | string | active, pending, released, or suspended |
+|   ↳ `smsCapable` | boolean | Whether the number supports SMS |
+|   ↳ `createdAt` | string | Creation time |
+|   ↳ `updatedAt` | string | Last update time |
+| `pagination` | object | Page information: limit, offset, and total number of matches |
+|   ↳ `limit` | number | Page size used |
+|   ↳ `offset` | number | Number of items skipped |
+|   ↳ `total` | number | Total number of matches |
+
+</ReferenceDetails>
+
+

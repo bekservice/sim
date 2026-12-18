@@ -2256,6 +2256,20 @@ export const BLOCK_SKILLS: Readonly<Record<string, readonly SuggestedSkill[]>> =
         '# Classify and Route Document\n\nUse Extend to read an incoming document and decide where it should go.\n\n## Steps\n1. Run the Extend parser on the uploaded document to get its text content.\n2. Inspect the parsed content to classify the document type (e.g. invoice, contract, claim form, purchase order, KYC document).\n3. Pull the few identifying fields needed for routing (such as document type, reference number, and amount).\n4. Decide the destination queue, table, or channel based on the classification and any thresholds.\n\n## Output\nReturn the detected document type, the routing decision, and the extracted routing fields. Note any document that could not be confidently classified for manual review.',
     },
   ],
+  famulor: [
+    {
+      name: 'place-famulor-outbound-call',
+      description: 'Place an outbound call with a Famulor assistant and collect its result.',
+      content:
+        '# Place a Famulor Outbound Call\n\nCall a contact with a Famulor AI voice assistant and read the outcome.\n\n## Steps\n1. List assistants to find the active assistant that should run the call.\n2. Make the call with the assistant ID and the destination in E.164 format, such as +4915123456789. Pass contact context as lead and scenario inputs as variables with lowercase snake_case keys.\n3. Store the returned call ID; the call starts as queued.\n4. Get the call until its status is completed, failed, no_answer, or busy.\n5. Read the summary, transcript, and recording URL. For failed calls, check the failure guidance.\n\n## Output\nThe call ID, final status, summary, and transcript.',
+    },
+    {
+      name: 'review-famulor-calls',
+      description: 'Find and review Famulor calls with filters.',
+      content:
+        '# Review Famulor Calls\n\nBuild reports or follow-ups from Famulor call history.\n\n## Steps\n1. List calls filtered by assistant, campaign, status, direction, date range, sentiment, or success.\n2. Page through results with limit (up to 200) and offset, using pagination.total to know when done.\n3. Get individual calls for the full transcript, structured transcript, recording URL, and event log.\n\n## Output\nThe matching calls with status, duration, summary, and sentiment.',
+    },
+  ],
   fathom: [
     {
       name: 'summarize-recent-meetings',

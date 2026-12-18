@@ -1,0 +1,17 @@
+{
+  "namespace": "famulor",
+  "methods": {
+    "famulor_get_assistant": "getAssistant",
+    "famulor_get_call": "getCall",
+    "famulor_list_assistants": "listAssistants",
+    "famulor_list_calls": "listCalls",
+    "famulor_list_campaigns": "listCampaigns",
+    "famulor_list_phone_numbers": "listPhoneNumbers",
+    "famulor_make_call": "makeCall"
+  },
+  "paramAliases": {
+    "action": {
+      "oauthCredential": "credential"
+    }
+  }
+}

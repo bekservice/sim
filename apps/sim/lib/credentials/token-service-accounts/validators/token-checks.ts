@@ -32,6 +32,7 @@ import { checkrHeaders } from '@/tools/checkr/utils'
 import { convexApiUrl, convexAuthHeaders } from '@/tools/convex/utils'
 import { buildDynatraceUrl, dynatraceHeaders } from '@/tools/dynatrace/utils'
 import { normalizeEmailBisonBaseUrl } from '@/tools/emailbison/utils'
+import { famulorHeaders, famulorUrl, normalizeFamulorDomain } from '@/tools/famulor/utils'
 import { isFreshserviceAccessError } from '@/tools/freshservice/errors'
 import {
   freshserviceHeaders,
@@ -638,7 +639,29 @@ export const validateExtendServiceAccount = tokenCheckValidator({
   }),
 })
 
+/**
+ * Famulor's `GET /api/v1/me` describes the calling credential and needs no scope: a valid key
+ * answers 200, an invalid key answers 401 (`Invalid API key.`).
+ */
 /** Fathom's list-teams endpoint answers 200 for a valid API key and 401 otherwise. */
+export const validateFamulorServiceAccount = tokenCheckValidator({
+  serviceLabel: 'Famulor',
+  domain: ({ domain }) => normalizeFamulorDomain(domain),
+  defaultDomain: 'app.famulor.io',
+  egress: 'configuredEndpoint',
+  request: ({ apiToken, domain }) => ({
+    url: famulorUrl({ domain }, '/me'),
+    headers: famulorHeaders(apiToken),
+  }),
+  acceptsBody: (body) => {
+    const data = toRecord(toRecord(body).data)
+    const tenantName = toRecord(data.tenant).name
+    return typeof tenantName === 'string' && tenantName.trim()
+      ? { displayName: `Famulor (${tenantName.trim()})` }
+      : true
+  },
+})
+
 export const validateFathomServiceAccount = tokenCheckValidator({
   serviceLabel: 'Fathom',
   request: ({ apiToken }) => ({

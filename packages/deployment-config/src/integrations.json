@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "integrations": [
     {
       "type": "onepassword",
@@ -10011,6 +10011,55 @@
       "integrationType": "ai",
       "tags": ["document-processing", "ocr"],
       "updatedAt": "2026-11-10"
+    },
+    {
+      "type": "famulor",
+      "slug": "famulor",
+      "name": "Famulor",
+      "description": "Place and review AI voice calls with Famulor",
+      "longDescription": "Place outbound calls with Famulor AI voice assistants, read call status, transcripts, summaries, and recordings, and list assistants, campaigns, and phone numbers through the Famulor Platform API v1.",
+      "bgColor": "#1FD5FA",
+      "iconName": "FamulorIcon",
+      "docsUrl": "https://docs.sim.ai/integrations/famulor",
+      "operations": [
+        {
+          "name": "Make Call",
+          "description": "Place an outbound phone call with a Famulor voice assistant. Returns the queued call immediately; use Get Call to read its result."
+        },
+        {
+          "name": "Get Call",
+          "description": "Get one Famulor call with its status, transcript, AI summary, signed recording URL, and event log."
+        },
+        {
+          "name": "List Calls",
+          "description": "List calls in the Famulor workspace with optional assistant, campaign, status, direction, date, sentiment, and transcript filters."
+        },
+        {
+          "name": "List Assistants",
+          "description": "List the voice assistants in the Famulor workspace, newest first."
+        },
+        {
+          "name": "Get Assistant",
+          "description": "Get the configuration of one Famulor voice assistant."
+        },
+        {
+          "name": "List Campaigns",
+          "description": "List outbound calling campaigns in the Famulor workspace, optionally filtered by status."
+        },
+        {
+          "name": "List Phone Numbers",
+          "description": "List the phone numbers in the Famulor workspace, newest first, with optional assistant, status, and country filters."
+        }
+      ],
+      "operationCount": 7,
+      "triggers": [],
+      "triggerCount": 0,
+      "authType": "api-key",
+      "oauthServiceId": "famulor",
+      "category": "tools",
+      "integrationType": "communication",
+      "tags": ["messaging", "text-to-speech", "automation", "sales-engagement"],
+      "updatedAt": "2026-12-18"
     },
     {
       "type": "fathom_v2",

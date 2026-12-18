@@ -1875,6 +1875,15 @@ import {
 } from '@/tools/exa'
 import { extendParserTool, extendParserV2Tool } from '@/tools/extend'
 import {
+  famulorGetAssistantTool,
+  famulorGetCallTool,
+  famulorListAssistantsTool,
+  famulorListCallsTool,
+  famulorListCampaignsTool,
+  famulorListPhoneNumbersTool,
+  famulorMakeCallTool,
+} from '@/tools/famulor'
+import {
   fathomGetSummaryTool,
   fathomGetTranscriptTool,
   fathomListMeetingsTool,
@@ -12809,6 +12818,13 @@ export const tools: Record<string, ExecutableToolConfig> = {
   elevenlabs_sound_effects: elevenLabsSoundEffectsTool,
   elevenlabs_speech_to_speech: elevenLabsSpeechToSpeechTool,
   elevenlabs_audio_isolation: elevenLabsAudioIsolationTool,
+  famulor_get_assistant: famulorGetAssistantTool,
+  famulor_get_call: famulorGetCallTool,
+  famulor_list_assistants: famulorListAssistantsTool,
+  famulor_list_calls: famulorListCallsTool,
+  famulor_list_campaigns: famulorListCampaignsTool,
+  famulor_list_phone_numbers: famulorListPhoneNumbersTool,
+  famulor_make_call: famulorMakeCallTool,
   fathom_list_meetings: fathomListMeetingsTool,
   fathom_list_meeting_types: fathomListMeetingTypesTool,
   fathom_get_summary: fathomGetSummaryTool,
