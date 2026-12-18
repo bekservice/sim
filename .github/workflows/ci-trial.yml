@@ -1,0 +1,50 @@
+name: ci-trial
+on: { push: { branches: ['ci-trial/**'] } }
+permissions: { contents: read }
+jobs:
+  image:
+    runs-on: blacksmith-16vcpu-ubuntu-2404
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: mirror.gcr.io/pgvector/pgvector:pg17
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres, POSTGRES_DB: sim_test }
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 10
+      redis:
+        image: mirror.gcr.io/library/redis:8.2-alpine
+        ports: ['6379:6379']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v6
+        with: { persist-credentials: false }
+      - name: Build the production image without pushing it
+        uses: ./.github/actions/image
+        with:
+          provider: blacksmith
+          file: ./docker/app.Dockerfile
+          platforms: linux/amd64
+          tags: sim-app:trial
+          push: 'false'
+          load: 'true'
+          cache-key-suffix: next-trial
+      - name: Check the image
+        run: |
+          set +e
+          docker image ls sim-app:trial
+          echo "== new Next image package in the image"
+          docker run --rm --entrypoint sh sim-app:trial -c 'cd /app && find . -maxdepth 6 -name "*safe-image-optimization*" | head; find . -maxdepth 5 -path "*node_modules/sharp/package.json" | xargs -I{} sh -c "echo {}; grep \"\\\"version\\\"\" {}"; grep "\"version\"" node_modules/next/package.json'
+          echo "== sharp resizes a PNG"
+          docker run --rm --entrypoint node -w /app sim-app:trial -e "require('sharp')('apps/sim/public/apple-touch-icon.png').resize(64).webp().toBuffer().then(b=>console.log('SHARP OK',b.length)).catch(e=>{console.error('SHARP FAILED',e);process.exit(1)})"
+          echo "== server starts and resizes through the image endpoint"
+          docker run -d --name app --network host \
+            -e DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/sim_test \
+            -e REDIS_URL=redis://127.0.0.1:6379 \
+            -e BETTER_AUTH_SECRET=trial-secret-at-least-32-characters-long \
+            -e ENCRYPTION_KEY=0000000000000000000000000000000000000000000000000000000000000000 \
+            -e INTERNAL_API_SECRET=trial-internal-secret-at-least-32-characters \
+            -e NEXT_PUBLIC_APP_URL=http://localhost:3000 -e BETTER_AUTH_URL=http://localhost:3000 \
+            sim-app:trial
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:3000/api/health && { echo "HEALTH OK after ${i}x2s"; break; }; sleep 2; done
+          curl -s -o /tmp/out.img -w 'IMAGE status=%{http_code} type=%{content_type} bytes=%{size_download}\n' -H 'Accept: image/webp' 'http://127.0.0.1:3000/_next/image?url=%2Fapple-touch-icon.png&w=64&q=75'
+          file /tmp/out.img
+          docker logs app 2>&1 | grep -viE "^\s*$" | tail -40
